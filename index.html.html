@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hiraya Filipino - Interactive Menu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-[#faf8f5]">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // --- ICONS ---
+        const ShoppingCart = ({ size, className }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>;
+        const X = ({ size, className }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>;
+        const Plus = ({ size, className }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>;
+        const Minus = ({ size, className }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>;
+        const Info = ({ size, className }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>;
+        const Star = ({ size, className, fill }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill={fill || "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>;
+        const ChevronRight = ({ size, className }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>;
+        const Settings = ({ size, className }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>;
+        const Upload = ({ size, className }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>;
+
+        const formatPeso = (amount) => '₱' + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        const INITIAL_MENU_DATA = [
+          { id: 1, category: 'Signatures', name: 'Crispy Pata', price: 1850.00, description: 'Whole pork leg slow-braised in aromatic spices then flash-fried until perfectly crackled. Served with spiced soy-vinegar and pickled papaya.', portion: 'Good for 3-4', allergens: ['Soy', 'Wheat'], image: '', popular: true },
+          { id: 2, category: 'Signatures', name: 'Pork Sinigang sa Ube', price: 920.00, description: 'Tender pork belly in a signature purple yam and tamarind broth with seasonal upland vegetables.', portion: 'Good for 2-3', allergens: ['Fish'], image: '', popular: true },
+          { id: 3, category: 'Appetizers', name: 'Kinilaw of Fresh Tuna', price: 650.00, description: 'Yellowfin tuna cubes, calamansi-ginger emulsion, cucumber ribbons, and coconut cream pearls.', portion: 'Good for 1-2', allergens: ['Fish'], image: '', popular: false },
+          { id: 4, category: 'Appetizers', name: 'Truffled Mushroom Lumpia', price: 580.00, description: 'Crispy spring rolls filled with wild mushrooms and kesong puti, drizzled with black truffle honey.', portion: '4 pieces', allergens: ['Dairy', 'Wheat'], image: '', popular: false },
+          { id: 5, category: 'Main Courses', name: 'Beef Short Rib Kaldereta', price: 1450.00, description: '48-hour sous vide beef short rib, rich tomato-liver sauce, bell pepper coulis, and olive dust.', portion: 'Good for 2', allergens: ['Dairy', 'Soy'], image: '', popular: true },
+          { id: 6, category: 'Main Courses', name: 'Prawns in Salted Egg Butter', price: 1150.00, description: "Jumbo tiger prawns tossed in a creamy salted egg yolk sauce with curry leaves and bird's eye chili.", portion: 'Good for 2', allergens: ['Shellfish', 'Dairy', 'Egg'], image: '', popular: false },
+          { id: 7, category: 'Desserts', name: 'Mango Float', price: 450.00, description: 'Layers of Guimaras mangoes, graham sable, and a light whipped mascarpone mousse.', portion: '1 Person', allergens: ['Dairy', 'Wheat'], image: '', popular: true },
+          { id: 8, category: 'Desserts', name: 'Tablea Chocolate Fondant', price: 480.00, description: 'Warm Davao chocolate cake with a molten center; served with barako coffee ice cream.', portion: '1 Person', allergens: ['Dairy', 'Egg', 'Wheat'], image: '', popular: false }
+        ];
+
+        function App() {
+          const [menuItems, setMenuItems] = useState(INITIAL_MENU_DATA);
+          const [cart, setCart] = useState([]);
+          const [isCartOpen, setIsCartOpen] = useState(false);
+          const [selectedItem, setSelectedItem] = useState(null);
+          const [activeCategory, setActiveCategory] = useState('All');
+          const [isEditMode, setIsEditMode] = useState(false);
+
+          const handleImageUpload = (id, event) => {
+            const file = event.target.files[0];
+            if (file) {
+              const imageUrl = URL.createObjectURL(file);
+              setMenuItems(prevItems => prevItems.map(item => item.id === id ? { ...item, image: imageUrl } : item));
+            }
+          };
+
+          const addToCart = (item) => {
+            setCart((prevCart) => {
+              const existingItem = prevCart.find(cartItem => cartItem.id === item.id);
+              if (existingItem) return prevCart.map(cartItem => cartItem.id === item.id ? { ...cartItem, quantity: cartItem.quantity + 1 } : cartItem);
+              return [...prevCart, { ...item, quantity: 1 }];
+            });
+            setIsCartOpen(true); 
+          };
+
+          const updateQuantity = (id, delta) => {
+            setCart((prevCart) => prevCart.map(item => {
+              if (item.id === id) {
+                const newQuantity = item.quantity + delta;
+                return newQuantity > 0 ? { ...item, quantity: newQuantity } : item;
+              }
+              return item;
+            }).filter(item => item.quantity > 0)); 
+          };
+
+          const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+          const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+          const categories = ['All', ...new Set(menuItems.map(item => item.category))];
+          const filteredMenu = activeCategory === 'All' ? menuItems : menuItems.filter(item => item.category === activeCategory);
+
+          return (
+            <div className="min-h-screen font-sans text-gray-800">
+              <header className="sticky top-0 z-40 bg-white shadow-sm px-6 py-4 flex justify-between items-center border-b border-[#ebdaca]">
+                <div>
+                  <h1 className="text-2xl font-bold tracking-tight text-[#c2410c]">Hiraya Filipino</h1>
+                  <p className="text-sm text-gray-500 hidden sm:block">
+                    {isEditMode ? <span className="text-blue-600 font-bold">Edit Mode: Click images below to upload your photos</span> : "Tap an image to view details, or add straight to cart!"}
+                  </p>
+                </div>
+                <div className="flex items-center gap-4">
+                  <button onClick={() => setIsEditMode(!isEditMode)} className={`p-2 rounded-full transition-colors ${isEditMode ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`} title="Toggle Edit Mode">
+                    <Settings size={24} />
+                  </button>
+                  <button onClick={() => setIsCartOpen(true)} className="relative p-2 bg-[#fff7ed] text-[#c2410c] rounded-full hover:bg-[#ffedd5] transition-colors">
+                    <ShoppingCart size={24} />
+                    {cartItemCount > 0 && <span className="absolute -top-1 -right-1 bg-red-600 text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full">{cartItemCount}</span>}
+                  </button>
+                </div>
+              </header>
+
+              <main className="max-w-6xl mx-auto px-4 py-8">
+                <div className="flex overflow-x-auto pb-4 mb-6 gap-3 hide-scrollbar">
+                  {categories.map(cat => (
+                    <button key={cat} onClick={() => setActiveCategory(cat)} className={`whitespace-nowrap px-5 py-2 rounded-full font-medium transition-all ${activeCategory === cat ? 'bg-[#c2410c] text-white shadow-md' : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'}`}>
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                  {filteredMenu.map(item => (
+                    <div key={item.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow flex flex-col">
+                      <div className={`relative h-56 overflow-hidden group bg-gray-200 flex items-center justify-center cursor-pointer`} onClick={() => !isEditMode && setSelectedItem(item)}>
+                        <img src={item.image} alt={item.name} className={`w-full h-full object-cover transition-transform duration-300 ${!isEditMode && 'group-hover:scale-105'}`} onError={(e) => { e.target.onerror = null; e.target.src = 'https://placehold.co/600x400/eeeeee/c2410c?text=Upload+Photo' }} />
+                        
+                        {!isEditMode && (
+                          <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all flex items-center justify-center pointer-events-none">
+                            <div className="bg-white/95 px-4 py-2 rounded-full font-medium text-sm text-gray-800 opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all flex items-center gap-2 shadow-lg">
+                              <Info size={16} className="text-[#c2410c]" /> Tap for Details
+                            </div>
+                          </div>
+                        )}
+
+                        {isEditMode && (
+                          <label className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center text-white cursor-pointer hover:bg-black/80 transition-all">
+                            <Upload size={32} className="mb-2" />
+                            <span className="font-bold">Upload Photo</span>
+                            <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(item.id, e)} />
+                          </label>
+                        )}
+
+                        {item.popular && <div className="absolute top-3 left-3 bg-yellow-400 text-yellow-900 text-xs font-bold px-3 py-1 rounded-full shadow-sm flex items-center gap-1 z-10 pointer-events-none"><Star size={12} fill="currentColor" /> Signature</div>}
+                      </div>
+
+                      <div className="p-5 flex flex-col flex-grow">
+                        <div className="flex justify-between items-start mb-2 gap-2">
+                          <h3 className="font-bold text-lg text-gray-900 leading-tight">{item.name}</h3>
+                          <span className="font-bold text-[#c2410c] whitespace-nowrap">{formatPeso(item.price)}</span>
+                        </div>
+                        <p className="text-gray-500 text-sm mb-5 line-clamp-2">{item.description}</p>
+                        <div className="mt-auto">
+                          <button onClick={() => addToCart(item)} className="w-full bg-gray-900 text-white py-2.5 rounded-xl font-medium hover:bg-[#c2410c] transition-colors flex items-center justify-center gap-2">
+                            <Plus size={18} /> Add to Order
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </main>
+
+              {selectedItem && !isEditMode && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/70 backdrop-blur-sm">
+                  <div className="bg-white rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+                    <div className="relative h-72 bg-gray-100 flex items-center justify-center">
+                      <img src={selectedItem.image} alt={selectedItem.name} className="w-full h-full object-cover" onError={(e) => { e.target.onerror = null; e.target.src = 'https://placehold.co/600x400/eeeeee/c2410c?text=No+Photo' }} />
+                      <button onClick={() => setSelectedItem(null)} className="absolute top-4 right-4 p-2 bg-black/50 text-white rounded-full hover:bg-black/80 transition shadow-lg"><X size={20} /></button>
+                    </div>
+                    <div className="p-6">
+                      <div className="flex justify-between items-start mb-4 gap-4">
+                        <h2 className="text-2xl font-bold text-gray-900">{selectedItem.name}</h2>
+                        <span className="text-xl font-bold text-[#c2410c] whitespace-nowrap">{formatPeso(selectedItem.price)}</span>
+                      </div>
+                      <p className="text-gray-600 mb-6 leading-relaxed">{selectedItem.description}</p>
+                      <div className="bg-[#fff7ed] border border-[#ffedd5] p-4 rounded-xl mb-6">
+                        <h4 className="font-semibold text-sm text-[#9a3412] mb-3 uppercase tracking-wider flex items-center gap-2"><Info size={16}/> Details & Dietary</h4>
+                        <div className="space-y-2 text-sm">
+                          <div className="flex justify-between border-b border-[#ffedd5] pb-2"><span className="text-gray-600">Suggested Portion:</span><span className="font-medium text-gray-900">{selectedItem.portion}</span></div>
+                          <div className="flex justify-between pt-1"><span className="text-gray-600">Allergens:</span><span className="font-medium text-gray-900 text-right">{selectedItem.allergens.join(', ') || 'None'}</span></div>
+                        </div>
+                      </div>
+                      <button onClick={() => { addToCart(selectedItem); setSelectedItem(null); }} className="w-full bg-[#c2410c] text-white py-3.5 rounded-xl font-bold hover:bg-[#9a3412] transition flex items-center justify-center gap-2 shadow-lg shadow-orange-200">
+                        Add to Order - {formatPeso(selectedItem.price)}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {isCartOpen && <div className="fixed inset-0 bg-gray-900/40 z-50 backdrop-blur-sm transition-opacity" onClick={() => setIsCartOpen(false)} />}
+              <div className={`fixed top-0 right-0 h-full w-full sm:w-[400px] bg-white shadow-2xl z-50 transform transition-transform duration-300 ease-in-out flex flex-col ${isCartOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+                <div className="p-5 border-b border-gray-100 flex justify-between items-center bg-white">
+                  <h2 className="text-xl font-bold flex items-center gap-2 text-gray-900"><ShoppingCart size={22} className="text-[#c2410c]"/> Your Order</h2>
+                  <button onClick={() => setIsCartOpen(false)} className="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-full transition"><X size={20} /></button>
+                </div>
+                <div className="flex-1 overflow-y-auto p-5 bg-gray-50">
+                  {cart.length === 0 ? (
+                    <div className="h-full flex flex-col items-center justify-center text-gray-400 space-y-4">
+                      <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-2"><ShoppingCart size={32} className="opacity-40" /></div>
+                      <p className="text-gray-500 font-medium">Your tray is empty.</p>
+                      <button onClick={() => setIsCartOpen(false)} className="text-[#c2410c] font-medium hover:underline text-sm">Browse the menu</button>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {cart.map(item => (
+                        <div key={item.id} className="flex gap-4 items-center bg-white p-3 rounded-xl shadow-sm border border-gray-100">
+                          <img src={item.image} alt={item.name} className="w-20 h-20 object-cover rounded-lg" onError={(e) => { e.target.onerror = null; e.target.src = 'https://placehold.co/100x100/eeeeee/c2410c?text=No+Photo' }} />
+                          <div className="flex-1">
+                            <h4 className="font-bold text-gray-900 text-sm leading-tight mb-1">{item.name}</h4>
+                            <span className="text-[#c2410c] font-semibold text-sm">{formatPeso(item.price * item.quantity)}</span>
+                          </div>
+                          <div className="flex flex-col items-center gap-2 bg-gray-50 rounded-lg p-1 border border-gray-100">
+                            <button onClick={() => updateQuantity(item.id, 1)} className="text-gray-500 hover:text-black p-1 hover:bg-gray-200 rounded"><Plus size={14} /></button>
+                            <span className="text-sm font-bold w-6 text-center">{item.quantity}</span>
+                            <button onClick={() => updateQuantity(item.id, -1)} className="text-gray-500 hover:text-black p-1 hover:bg-gray-200 rounded"><Minus size={14} /></button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {cart.length > 0 && (
+                  <div className="p-6 bg-white border-t border-gray-100 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+                    <div className="flex justify-between items-center mb-4 text-gray-600">
+                      <span className="font-medium">Subtotal</span><span className="font-bold text-xl text-gray-900">{formatPeso(cartTotal)}</span>
+                    </div>
+                    <button className="w-full bg-[#c2410c] text-white py-4 rounded-xl font-bold text-lg hover:bg-[#9a3412] transition-colors shadow-lg shadow-orange-200 flex justify-between items-center px-6" onClick={() => { alert(`Checkout Simulation!\nYour total is ${formatPeso(cartTotal)}.\nThank you for dining at Hiraya Filipino!`); setCart([]); setIsCartOpen(false); }}>
+                      <span>Checkout Order</span><span className="flex items-center gap-1"><ChevronRight size={20}/></span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
